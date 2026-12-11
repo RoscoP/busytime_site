@@ -1,10 +1,10 @@
-// BusyTime configurator v1.0.11
-import { DISPLAY_HELP, DISPLAY_TYPES, displaySupportsLedStrip, EVENT_TIME_DEFAULT_COLORS, getExtraFields, HOMEASSISTANT_TOKEN_DOCS_URL, isMultiDisplayType, STATE_DEFAULT_COLORS, STATE_DESCRIPTIONS, STATE_NAMES, stateOptionLabel, } from './config.js?v=1.0.11';
-import { DISPLAY_STATE_META, displayDetail, displayFieldsFilled, displayPending, displayStatus, ensureDisplayStatusChecked, fillDisplayStatusEl, forgetDisplayStatuses, renderDisplayDetailEl, renderDisplayRetestButton, renderDisplayStatusEl, statusTitle, testableDisplayKeys, testAllDisplays, } from './connection-tests.js?v=1.0.11';
-import { addDisplayInstance, configuredDisplayKeys, displayInstances, displayLabel, getDisplayConfig, parseDisplayKey, removeDisplayInstance, } from './helpers.js?v=1.0.11';
-import { appendStepIssues, gotoStep, renderMain, renderSidebar, renderSubStepActions, stepActions } from './sidebar.js?v=1.0.11';
-import { settings } from './state.js?v=1.0.11';
-import { el, fieldRow, helpLinkEl, hexToRgb, renderSubStepTitle, rgbToHex } from './validation.js?v=1.0.11';
+// BusyTime configurator v1.0.12
+import { DISPLAY_HELP, DISPLAY_TYPES, displaySupportsLedStrip, EVENT_TIME_DEFAULT_COLORS, getExtraFields, HOMEASSISTANT_TOKEN_DOCS_URL, isMultiDisplayType, STATE_DEFAULT_COLORS, STATE_DESCRIPTIONS, STATE_NAMES, stateOptionLabel, } from './config.js?v=1.0.12';
+import { DISPLAY_STATE_META, displayDetail, displayFieldsFilled, displayPending, displayStatus, ensureDisplayStatusChecked, fillDisplayStatusEl, forgetDisplayStatuses, renderDisplayDetailEl, renderDisplayRetestButton, renderDisplayStatusEl, statusTitle, testableDisplayKeys, testAllDisplays, } from './connection-tests.js?v=1.0.12';
+import { addDisplayInstance, configuredDisplayKeys, displayInstances, displayLabel, getDisplayConfig, parseDisplayKey, removeDisplayInstance, } from './helpers.js?v=1.0.12';
+import { appendStepIssues, gotoStep, renderMain, renderSidebar, renderSubStepActions, stepActions } from './sidebar.js?v=1.0.12';
+import { settings } from './state.js?v=1.0.12';
+import { el, fieldRow, helpLinkEl, hexToRgb, renderSubStepTitle, rgbToHex } from './validation.js?v=1.0.12';
 export { renderDisplaysOverview, renderDisplaySubStep, renderBrightnessRow, renderCommonDisplayFields, booleanSettingRow, renderColorsSection, colorPickerEl };
 function renderDisplaysOverview(main) {
     const displayStateMeta = DISPLAY_STATE_META;
@@ -141,8 +141,90 @@ function renderDisplaySubStep(main, key) {
             }
             main.appendChild(row);
         });
+        if (type === 'wled')
+            main.appendChild(renderWledSegmentSection(target));
     }
     renderSubStepActions(main, 'displays');
+}
+function renderWledSegmentSection(target) {
+    const wrap = el('div', { class: 'field-row' });
+    const enableCb = el('input', { type: 'checkbox' });
+    enableCb.checked = !!target.segment;
+    wrap.appendChild(el('label', { class: 'field-label' }, [enableCb, ' Add segment overlay']));
+    wrap.appendChild(el('span', { class: 'field-help' }, ['Blend a segment on top of whatever preset/effect is currently running, instead of replacing it.']));
+    const content = el('div', {});
+    content.hidden = !target.segment;
+    const segment = () => target.segment;
+    const startInput = el('input', { type: 'number', min: '0', 'aria-label': 'Segment start' });
+    const endInput = el('input', { type: 'number', min: '0', 'aria-label': 'Segment end' });
+    const matrixCb = el('input', { type: 'checkbox' });
+    const startYInput = el('input', { type: 'number', min: '0', 'aria-label': 'Segment start Y' });
+    const endYInput = el('input', { type: 'number', min: '0', 'aria-label': 'Segment end Y' });
+    const yFields = el('div', {});
+    const existing = target.segment || {};
+    startInput.value = String(existing.start ?? 0);
+    endInput.value = String(existing.end ?? 0);
+    matrixCb.checked = existing.start_y !== undefined;
+    startYInput.value = String(existing.start_y ?? 0);
+    endYInput.value = String(existing.end_y ?? 0);
+    yFields.hidden = !matrixCb.checked;
+    startInput.addEventListener('input', () => { segment().start = parseInt(startInput.value, 10) || 0; });
+    endInput.addEventListener('input', () => { segment().end = parseInt(endInput.value, 10) || 0; });
+    startYInput.addEventListener('input', () => { segment().start_y = parseInt(startYInput.value, 10) || 0; });
+    endYInput.addEventListener('input', () => { segment().end_y = parseInt(endYInput.value, 10) || 0; });
+    matrixCb.addEventListener('change', () => {
+        yFields.hidden = !matrixCb.checked;
+        if (matrixCb.checked) {
+            segment().start_y = parseInt(startYInput.value, 10) || 0;
+            segment().end_y = parseInt(endYInput.value, 10) || 0;
+        }
+        else {
+            delete segment().start_y;
+            delete segment().end_y;
+        }
+    });
+    yFields.appendChild(fieldRow('Start Y', 'Starting row (inclusive)', startYInput));
+    yFields.appendChild(fieldRow('End Y', 'Ending row (exclusive)', endYInput));
+    content.appendChild(fieldRow('Start', 'Starting LED index (inclusive)', startInput));
+    content.appendChild(fieldRow('End', 'Ending LED index (exclusive)', endInput));
+    content.appendChild(el('label', { class: 'field-label' }, [matrixCb, ' This is a matrix (add Y range)']));
+    content.appendChild(yFields);
+    content.appendChild(renderSegmentBrightnessRow(target));
+    enableCb.addEventListener('change', () => {
+        if (enableCb.checked) {
+            target.segment = { start: 0, end: 0 };
+            startInput.value = '0';
+            endInput.value = '0';
+            matrixCb.checked = false;
+            yFields.hidden = true;
+        }
+        else {
+            delete target.segment;
+        }
+        content.hidden = !enableCb.checked;
+    });
+    wrap.appendChild(content);
+    return wrap;
+}
+function renderSegmentBrightnessRow(target) {
+    const initialPct = Math.round((target.segment?.brightness ?? 1.0) * 100);
+    const percentInput = el('input', { type: 'number', min: '0', max: '100', step: '1', class: 'brightness-percent-input', value: String(initialPct), 'aria-label': 'Segment brightness percent' });
+    const slider = el('input', { type: 'range', min: '0', max: '100', step: '1', class: 'brightness-range', value: String(initialPct), 'aria-label': 'Segment brightness slider' });
+    const commit = (pct) => { target.segment.brightness = parseFloat((pct / 100).toFixed(2)); };
+    percentInput.addEventListener('input', () => {
+        const pct = Math.min(100, Math.max(0, parseInt(percentInput.value, 10) || 0));
+        slider.value = String(pct);
+        commit(pct);
+    });
+    slider.addEventListener('input', () => {
+        const pct = parseInt(slider.value, 10);
+        percentInput.value = String(pct);
+        commit(pct);
+    });
+    const row = el('div', { class: 'field-row' });
+    row.appendChild(el('label', { class: 'field-label brightness-label' }, ['Brightness', percentInput, '%']));
+    row.appendChild(slider);
+    return row;
 }
 function renderBrightnessRow(target, isDefault) {
     const clampPct = (n) => Math.min(100, Math.max(0, n));

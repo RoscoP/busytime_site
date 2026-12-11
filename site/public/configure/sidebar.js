@@ -1,17 +1,17 @@
-// BusyTime configurator v1.0.11
+// BusyTime configurator v1.0.12
 export { isStepLocked, gotoStep, unlockThrough, goNext, goBack, renderSidebar, disarmRestart, renderMain, appendStepIssues, stepActions, renderSubStepActions, resetRenderedStep };
-import { renderCalendarsOverview, renderProviderSubStep } from './calendars-step.js?v=1.0.11';
-import { STEP_META, TOP_LEVEL_ORDER, DISPLAY_TYPES } from './config.js?v=1.0.11';
-import { ensureDisplayStatusChecked, ensureIcsUrlChecked, PROVIDER_TYPES, } from './connection-tests.js?v=1.0.11';
-import { renderDisplaysOverview, renderDisplaySubStep } from './displays-step.js?v=1.0.11';
-import { restartEditor } from './editor.js?v=1.0.11';
-import { configuredDisplayKeys, displayLabel, parseDisplayKey } from './helpers.js?v=1.0.11';
-import { ensureOauthStatusChecked } from './oauth.js?v=1.0.11';
-import { renderReviewStep } from './review-step.js?v=1.0.11';
-import { renderScheduleStep } from './schedule-step.js?v=1.0.11';
-import { currentStepId, dirty, setCurrentStepId, settings, unlocked } from './state.js?v=1.0.11';
-import { el, getValidationBuckets, stepOrDescendantHasIssue } from './validation.js?v=1.0.11';
-import { renderWifiStep } from './wifi-step.js?v=1.0.11';
+import { renderCalendarsOverview, renderProviderSubStep } from './calendars-step.js?v=1.0.12';
+import { STEP_META, TOP_LEVEL_ORDER, DISPLAY_TYPES } from './config.js?v=1.0.12';
+import { ensureDisplayStatusChecked, ensureIcsUrlChecked, PROVIDER_TYPES, } from './connection-tests.js?v=1.0.12';
+import { renderDisplaysOverview, renderDisplaySubStep } from './displays-step.js?v=1.0.12';
+import { restartEditor } from './editor.js?v=1.0.12';
+import { configuredDisplayKeys, displayLabel, parseDisplayKey } from './helpers.js?v=1.0.12';
+import { ensureOauthStatusChecked } from './oauth.js?v=1.0.12';
+import { renderReviewStep } from './review-step.js?v=1.0.12';
+import { renderScheduleStep } from './schedule-step.js?v=1.0.12';
+import { currentStepId, dirty, setCurrentStepId, settings, unlocked } from './state.js?v=1.0.12';
+import { el, getValidationBuckets, stepOrDescendantHasIssue } from './validation.js?v=1.0.12';
+import { renderWifiStep } from './wifi-step.js?v=1.0.12';
 function isStepLocked(id) {
     return !unlocked.has(id);
 }

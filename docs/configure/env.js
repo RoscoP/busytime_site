@@ -1,4 +1,4 @@
-// BusyTime configurator v1.0.11
+// BusyTime configurator v1.0.12
 export function decodeValue(encoded) {
     if (!encoded)
         return '';

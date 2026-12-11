@@ -141,11 +141,25 @@
           "properties": {
             "url": { "type": "string", "format": "uri",                 "description": "WLED server address - just the bare URL (e.g. http://wled.local); BusyTime adds the /json API path itself" },
             "preset": { "type": "integer", "minimum": 0, "description": "WLED preset to use when free instead of a solid color" },
-            "led_count": { "type": "integer", "minimum": 1, "description": "Number of LEDs on the WLED strip" }
+            "led_count": { "type": "integer", "minimum": 1, "description": "Number of LEDs on the WLED strip" },
+            "segment": { "$ref": "#/$defs/wledSegment" }
           }
         }
       ],
       "description": "One WLED server instance"
+    },
+    "wledSegment": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["start", "end"],
+      "properties": {
+        "start":      { "type": "integer", "minimum": 0, "description": "Starting LED index (inclusive)" },
+        "end":        { "type": "integer", "minimum": 0, "description": "Ending LED index (exclusive)" },
+        "start_y":    { "type": "integer", "minimum": 0, "description": "Starting row (inclusive), for a matrix segment; requires end_y" },
+        "end_y":      { "type": "integer", "minimum": 0, "description": "Ending row (exclusive), for a matrix segment; requires start_y" },
+        "brightness": { "type": "number", "minimum": 0, "maximum": 1, "default": 1.0, "description": "Segment overlay brightness, 0.0-1.0" }
+      },
+      "description": "Optional overlay segment blended on top of whatever WLED preset/effect is currently running, instead of replacing it. Use start/end for a strip; add start_y/end_y together for a matrix"
     },
     "oauthAuth": {
       "type": "object",

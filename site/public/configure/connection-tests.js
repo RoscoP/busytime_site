@@ -1,10 +1,10 @@
-// BusyTime configurator v1.0.11
-import { DISPLAY_TYPES } from './config.js?v=1.0.11';
-import { configuredDisplayKeys, getDisplayConfig, parseDisplayKey } from './helpers.js?v=1.0.11';
-import { fetchJsonWithTimeout, rerenderProviderUi } from './oauth.js?v=1.0.11';
-import { renderMain, renderSidebar } from './sidebar.js?v=1.0.11';
-import { currentStepId, sessionEpoch, settings } from './state.js?v=1.0.11';
-import { el } from './validation.js?v=1.0.11';
+// BusyTime configurator v1.0.12
+import { DISPLAY_TYPES } from './config.js?v=1.0.12';
+import { configuredDisplayKeys, getDisplayConfig, parseDisplayKey } from './helpers.js?v=1.0.12';
+import { fetchJsonWithTimeout, rerenderProviderUi } from './oauth.js?v=1.0.12';
+import { renderMain, renderSidebar } from './sidebar.js?v=1.0.12';
+import { currentStepId, sessionEpoch, settings } from './state.js?v=1.0.12';
+import { el } from './validation.js?v=1.0.12';
 export { displayStatus, displayDetail, displayPending, displayStatusEls, displayFieldsFilled, describeFetchError, statusDetailEls, renderStatusDetailEl, setStatusDetailText, statusTitle, isMixedContentBlocked, testDisplayConnection, runDisplayTest, testableDisplayKeys, testAllDisplays, rerenderDisplayUi, endpointLabel, probeEndpoint, ensureDisplayStatusChecked, DISPLAY_STATE_META, fillDisplayStatusEl, renderDisplayStatusEl, renderDisplayDetailEl, renderDisplayRetestButton, forgetDisplayStatuses, PROVIDER_TYPES, credStatusEls, credFieldsFilled, credMissingFields, credHasCalendars, credState, CRED_VERIFY_NOTE, CRED_STATE_META, fillCredStatusEl, renderCredStatusEl, retestButtonEl, passwordFieldEl, icsUrlStatus, icsUrlDetail, icsUrlPending, icsUrlStatusEls, resetConnectionTestState, testIcsUrl, runIcsUrlTest, ensureIcsUrlChecked, ICS_STATE_META, fillIcsUrlStatusEl, renderIcsStatusList, icsAggregateStatus, };
 function connDisplayMeta(key) {
     return DISPLAY_TYPES[parseDisplayKey(key).type];

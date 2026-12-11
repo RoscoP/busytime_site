@@ -1,8 +1,8 @@
-// BusyTime configurator v1.0.11
-import './shell.js?v=1.0.11';
-import { loadFromFile, markDirtyAndRefreshSidebar, showGateError, startNew } from './editor.js?v=1.0.11';
-import { loadSchema } from './schema.js?v=1.0.11';
-import { dirty } from './state.js?v=1.0.11';
+// BusyTime configurator v1.0.12
+import './shell.js?v=1.0.12';
+import { loadFromFile, markDirtyAndRefreshSidebar, showGateError, startNew } from './editor.js?v=1.0.12';
+import { loadSchema } from './schema.js?v=1.0.12';
+import { dirty } from './state.js?v=1.0.12';
 document.getElementById('btn-new').addEventListener('click', startNew);
 document.getElementById('file-input').addEventListener('change', (e) => {
     const files = e.target.files;

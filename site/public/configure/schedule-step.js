@@ -1,9 +1,9 @@
-// BusyTime configurator v1.0.11
-import { DAY_LABELS, isValidTimeZone } from './config.js?v=1.0.11';
-import { computeOffsetSeconds, setOffsetDisplay } from './helpers.js?v=1.0.11';
-import { renderMain, renderSidebar, stepActions } from './sidebar.js?v=1.0.11';
-import { settings } from './state.js?v=1.0.11';
-import { el, fieldRow } from './validation.js?v=1.0.11';
+// BusyTime configurator v1.0.12
+import { DAY_LABELS, isValidTimeZone } from './config.js?v=1.0.12';
+import { computeOffsetSeconds, setOffsetDisplay } from './helpers.js?v=1.0.12';
+import { renderMain, renderSidebar, stepActions } from './sidebar.js?v=1.0.12';
+import { settings } from './state.js?v=1.0.12';
+import { el, fieldRow } from './validation.js?v=1.0.12';
 export { renderScheduleStep, renderHoursRange, hourFormatter, hourLabel, hourTickLabel };
 function renderScheduleStep(main) {
     main.appendChild(el('h2', { class: 'step-title' }, ['General & Schedule']));

@@ -1,13 +1,21 @@
-// BusyTime configurator v1.0.11
-import { DAY_LABELS, TOP_LEVEL_ORDER } from './config.js?v=1.0.11';
-import { PROVIDER_TYPES } from './connection-tests.js?v=1.0.11';
-import { activeDisplayKeys, configuredDisplayKeys, displayLabel, ensureDefaults, formatOffset, getDisplayConfig, hasHardErrors } from './helpers.js?v=1.0.11';
-import { hourLabel } from './schedule-step.js?v=1.0.11';
-import { gotoStep } from './sidebar.js?v=1.0.11';
-import { markClean, settings } from './state.js?v=1.0.11';
-import { el, getValidationBuckets, sortedBucketKeys, stepLabel } from './validation.js?v=1.0.11';
+// BusyTime configurator v1.0.12
+import { DAY_LABELS, TOP_LEVEL_ORDER } from './config.js?v=1.0.12';
+import { PROVIDER_TYPES } from './connection-tests.js?v=1.0.12';
+import { activeDisplayKeys, configuredDisplayKeys, displayLabel, ensureDefaults, formatOffset, getDisplayConfig, hasHardErrors } from './helpers.js?v=1.0.12';
+import { hourLabel } from './schedule-step.js?v=1.0.12';
+import { gotoStep } from './sidebar.js?v=1.0.12';
+import { markClean, settings } from './state.js?v=1.0.12';
+import { el, getValidationBuckets, sortedBucketKeys, stepLabel } from './validation.js?v=1.0.12';
 export { renderReviewSummary, renderReviewStep, downloadSettings, saveAsSettings };
 let saveStatusEl = null;
+function segmentSummary(seg) {
+    let text = `Segment: X ${seg.start ?? 0}-${seg.end ?? 0}`;
+    if (seg.start_y !== undefined && seg.end_y !== undefined)
+        text += `, Y ${seg.start_y}-${seg.end_y}`;
+    if (seg.brightness !== undefined)
+        text += `, ${Math.round(seg.brightness * 100)}% brightness`;
+    return text;
+}
 function renderReviewSummary() {
     const summary = el('section', { class: 'review-summary', 'aria-labelledby': 'review-summary-title' });
     summary.appendChild(el('h3', { id: 'review-summary-title' }, ['Configuration summary']));
@@ -36,7 +44,9 @@ function renderReviewSummary() {
         const overrides = el('ul', { class: 'override-summary' });
         configured.forEach((key) => {
             const target = getDisplayConfig(key) || {};
-            const fields = Object.keys(target).filter((field) => !['url', 'token', 'entity_id', 'preset', 'led_count', 'name'].includes(field));
+            const fields = Object.keys(target).filter((field) => !['url', 'token', 'entity_id', 'preset', 'led_count', 'name', 'segment'].includes(field));
+            if (target.segment)
+                fields.push(segmentSummary(target.segment));
             overrides.appendChild(el('li', {}, [`${displayLabel(key)}: ${fields.length ? fields.join(', ') : 'uses Default Display Settings'}`]));
         });
         summary.appendChild(overrides);

@@ -1,4 +1,4 @@
-// BusyTime configurator v1.0.11
+// BusyTime configurator v1.0.12
 export let settings = null;
 export let currentStepId = 'wifi';
 export const unlocked = new Set();

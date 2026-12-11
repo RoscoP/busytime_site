@@ -1,11 +1,11 @@
-// BusyTime configurator v1.0.11
-import { CALENDAR_OPTIONAL_TEST_MODES, DISPLAY_TYPES, FIELD_UI_META, isHttpUrl, isMultiDisplayType, isValidTimeZone, STEP_META, TOP_LEVEL_ORDER, urlHasPath } from './config.js?v=1.0.11';
-import { credHasCalendars, credMissingFields, displayDetail, displayStatus, icsUrlDetail, icsUrlStatus, PROVIDER_TYPES } from './connection-tests.js?v=1.0.11';
-import { activeDisplayKeys, configuredDisplayKeys, displayKey, displayLabel, getDisplayConfig, parseDisplayKey } from './helpers.js?v=1.0.11';
-import { computeOauthDisplayState, oauthDetail } from './oauth.js?v=1.0.11';
-import { getSchema } from './schema.js?v=1.0.11';
-import { settings } from './state.js?v=1.0.11';
-import { shouldWarnWifiEmpty } from './wifi-step.js?v=1.0.11';
+// BusyTime configurator v1.0.12
+import { CALENDAR_OPTIONAL_TEST_MODES, DISPLAY_TYPES, FIELD_UI_META, isHttpUrl, isMultiDisplayType, isValidTimeZone, STEP_META, TOP_LEVEL_ORDER, urlHasPath } from './config.js?v=1.0.12';
+import { credHasCalendars, credMissingFields, displayDetail, displayStatus, icsUrlDetail, icsUrlStatus, PROVIDER_TYPES } from './connection-tests.js?v=1.0.12';
+import { activeDisplayKeys, configuredDisplayKeys, displayKey, displayLabel, getDisplayConfig, parseDisplayKey } from './helpers.js?v=1.0.12';
+import { computeOauthDisplayState, oauthDetail } from './oauth.js?v=1.0.12';
+import { getSchema } from './schema.js?v=1.0.12';
+import { settings } from './state.js?v=1.0.12';
+import { shouldWarnWifiEmpty } from './wifi-step.js?v=1.0.12';
 export { stepIdForInstancePath, friendlyAjvMessage, prettifyInstancePath, stepLabel, getValidationBuckets, stepOrDescendantHasIssue, sortedBucketKeys, rgbToHex, hexToRgb, el, helpLinkEl, fieldRow, renderSubStepTitle, };
 let cachedAjvValidate = null;
 function getAjvValidate() {
@@ -148,6 +148,18 @@ function getValidationBuckets() {
         const label = displayLabel(key);
         if ((type === 'wled' || type === 'homeassistant') && target.url && urlHasPath(target.url)) {
             push('displays:' + key, 'warning', `Enter just the address (e.g. ${type === 'wled' ? 'http://wled.local' : 'http://homeassistant.local:8123'}), with no path or trailing "/" - BusyTime adds the API path itself.`);
+        }
+        if (type === 'wled' && target.segment) {
+            const seg = target.segment;
+            if (seg.end !== undefined && seg.start !== undefined && seg.end <= seg.start) {
+                push('displays:' + key, 'error', `${label}: the segment's End must be greater than its Start.`);
+            }
+            if ((seg.start_y === undefined) !== (seg.end_y === undefined)) {
+                push('displays:' + key, 'error', `${label}: the segment's Start Y and End Y must be set together.`);
+            }
+            else if (seg.end_y !== undefined && seg.start_y !== undefined && seg.end_y <= seg.start_y) {
+                push('displays:' + key, 'error', `${label}: the segment's End Y must be greater than its Start Y.`);
+            }
         }
         cfg.requiredFields.forEach((field) => {
             if (!target[field])

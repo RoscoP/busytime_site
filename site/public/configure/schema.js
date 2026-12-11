@@ -1,4 +1,4 @@
-// BusyTime configurator v1.0.11
+// BusyTime configurator v1.0.12
 let settingsSchema = null;
 export async function loadSchema() {
     if (settingsSchema)
